@@ -1,13 +1,18 @@
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import type { ToolName } from "../schemas.ts";
 import type { Identity, State } from "../types.ts";
 
+const DEFAULT_ACTIONS_LOG_PATH = fileURLToPath(
+  new URL("../../../actions_log.jsonl", import.meta.url),
+);
+
 function getActionsLogPath(): string {
   return process.env.ACTIONS_LOG_PATH
     ? resolve(process.env.ACTIONS_LOG_PATH)
-    : resolve(process.cwd(), "actions_log.jsonl");
+    : DEFAULT_ACTIONS_LOG_PATH;
 }
 
 export function appendActionLog(entry: Record<string, unknown>): void {

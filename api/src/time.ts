@@ -4,7 +4,7 @@ const ISO_DATETIME_RE =
   /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?(Z|[+-]\d{2}:\d{2})$/;
 
 const ISO_LIKE_NO_TZ_RE =
-  /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?)?$/;
+  /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?)?)?$/;
 
 function daysInMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
@@ -21,10 +21,28 @@ export type ParsedDateTime =
 export function parseStrictDateTime(value: string): ParsedDateTime {
   const match = ISO_DATETIME_RE.exec(value);
   if (!match) {
-    if (ISO_LIKE_NO_TZ_RE.test(value)) {
-      return { ok: false, reason: "needs_timezone" };
+    const naive = ISO_LIKE_NO_TZ_RE.exec(value);
+    if (!naive) {
+      return { ok: false, reason: "malformed" };
     }
-    return { ok: false, reason: "malformed" };
+    const year = Number(naive[1]);
+    const month = Number(naive[2]);
+    const day = Number(naive[3]);
+    const hour = Number(naive[4] ?? "0");
+    const minute = Number(naive[5] ?? "0");
+    const second = Number(naive[6] ?? "0");
+    if (
+      month < 1 ||
+      month > 12 ||
+      day < 1 ||
+      day > daysInMonth(year, month) ||
+      hour > 23 ||
+      minute > 59 ||
+      second > 59
+    ) {
+      return { ok: false, reason: "malformed" };
+    }
+    return { ok: false, reason: "needs_timezone" };
   }
 
   const year = Number(match[1]);
