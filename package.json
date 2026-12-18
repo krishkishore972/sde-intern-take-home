@@ -1,0 +1,10 @@
+{
+  "name": "alcovia-take-home",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "cd api && bun install --silent && exec bun src/index.ts",
+    "test": "cd api && bun test",
+    "typecheck": "cd api && bun run typecheck"
+  }
+}

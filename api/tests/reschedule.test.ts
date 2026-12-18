@@ -110,6 +110,24 @@ describe("successful reschedules", () => {
       "2026-12-28T17:30:00+05:30",
     );
   });
+
+  test("accepts lowercase z and fractional seconds longer than milliseconds", async () => {
+    const lowerZ = await client.call("reschedule_session", "ST014", "teen", {
+      session_id: "S005",
+      new_datetime: "2026-12-28T12:00:00z",
+    });
+    expect(expectOk(lowerZ).session.start).toBe(
+      "2026-12-28T17:30:00+05:30",
+    );
+
+    const micros = await client.call("reschedule_session", "ST014", "teen", {
+      session_id: "S005",
+      new_datetime: "2026-12-28T17:45:00.123456+05:30",
+    });
+    expect(expectOk(micros).session.start).toBe(
+      "2026-12-28T17:45:00+05:30",
+    );
+  });
 });
 
 describe("malformed or ambiguous datetimes", () => {
@@ -118,6 +136,7 @@ describe("malformed or ambiguous datetimes", () => {
       "2026-12-28T17:30:00",
       "2026-12-28T17:30",
       "2026-12-28",
+      "2026-12-28T17:30:00.123456",
     ]) {
       const response = await client.call(
         "reschedule_session",

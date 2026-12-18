@@ -4,13 +4,15 @@ HTTP tool layer for the Alcovia AI assistant (Bun + TypeScript + Express + Zod).
 
 ## Run
 
+From the repository root (installs `api` dependencies automatically if missing):
+
 ```bash
-cd api
-bun install
 bun run start        # http://localhost:8000 (PORT overrides)
-bun test             # 80 tests / 5 files
+bun run test         # full test suite
 bun run typecheck
 ```
+
+Alternatively: `cd api && bun install && bun run start`.
 
 Endpoints: `POST /tools/:name`, `GET /tools`, `POST /reset`, `GET /health`. Tool requests are `{ caller_id, role, args }` and responses are `{ ok: true, data }` or `{ ok: false, error: { code, message } }`; codes are `forbidden`, `not_found`, `invalid_request`, `needs_clarification`.
 

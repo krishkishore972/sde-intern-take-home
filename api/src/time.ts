@@ -1,10 +1,10 @@
 export const IST_OFFSET_MINUTES = 5 * 60 + 30;
 
 const ISO_DATETIME_RE =
-  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?(Z|[+-]\d{2}:\d{2})$/;
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?([Zz]|[+-]\d{2}:\d{2})$/;
 
 const ISO_LIKE_NO_TZ_RE =
-  /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?)?)?$/;
+  /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?$/;
 
 function daysInMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
@@ -51,7 +51,7 @@ export function parseStrictDateTime(value: string): ParsedDateTime {
   const hour = Number(match[4]);
   const minute = Number(match[5]);
   const second = Number(match[6] ?? "0");
-  const millis = Number((match[7] ?? "0").padEnd(3, "0"));
+  const millis = Number((match[7] ?? "").slice(0, 3).padEnd(3, "0"));
   const zone = match[8]!;
 
   if (
@@ -67,7 +67,7 @@ export function parseStrictDateTime(value: string): ParsedDateTime {
   }
 
   let offsetMinutes = 0;
-  if (zone !== "Z") {
+  if (zone !== "Z" && zone !== "z") {
     const sign = zone.startsWith("-") ? -1 : 1;
     const offsetHour = Number(zone.slice(1, 3));
     const offsetMinute = Number(zone.slice(4, 6));
